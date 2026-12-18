@@ -1,0 +1,153 @@
+//=====================================================================
+// dax_measures.dax  -  Nirvaana Naturals Campaign ROI dashboard
+// HOW TO USE: Create a blank table called "_Measures" (Home > Enter data > name it, load).
+// Then for each measure: Modeling > New measure > paste ONE block.
+// Table names assumed: fact_ad_performance, dim_campaign, dim_city, dim_date, budget_plan, dim_platform
+// Set Power BI region to English (India) so numbers show as 12,34,567 (File > Options > Regional settings).
+//=====================================================================
+
+//------------------------- 0. HELPER TABLE (new table) ----------------
+dim_platform = DISTINCT ( dim_campaign[platform] )     // rename the column to "platform" if needed
+
+//------------------------- 1. BASE MEASURES ---------------------------
+Spend                    = SUM ( fact_ad_performance[spend_inr] )
+Impressions              = SUM ( fact_ad_performance[impressions] )
+Clicks                   = SUM ( fact_ad_performance[clicks] )
+Add to Carts             = SUM ( fact_ad_performance[add_to_carts] )
+Orders                   = SUM ( fact_ad_performance[orders] )
+New Customer Orders      = SUM ( fact_ad_performance[new_customer_orders] )
+COD Orders               = SUM ( fact_ad_performance[cod_orders] )
+RTO Orders               = SUM ( fact_ad_performance[rto_orders] )
+Delivered Orders         = [Orders] - [RTO Orders]
+Gross Revenue            = SUM ( fact_ad_performance[gross_revenue_inr] )
+RTO Revenue              = SUM ( fact_ad_performance[rto_revenue_inr] )
+Net Revenue              = SUM ( fact_ad_performance[net_revenue_inr] )
+Contribution Before Ads  = SUM ( fact_ad_performance[contribution_before_ads_inr] )
+Profit After Ads         = [Contribution Before Ads] - [Spend]
+
+//------------------------- 2. EFFICIENCY RATIOS -----------------------
+CTR                      = DIVIDE ( [Clicks], [Impressions] )
+CPC                      = DIVIDE ( [Spend], [Clicks] )
+CPM                      = DIVIDE ( [Spend], [Impressions] ) * 1000
+CVR (Click to Order)     = DIVIDE ( [Orders], [Clicks] )
+Cart to Order %          = DIVIDE ( [Orders], [Add to Carts] )
+CPA                      = DIVIDE ( [Spend], [Orders] )
+Cost per Delivered Order = DIVIDE ( [Spend], [Delivered Orders] )
+AOV                      = DIVIDE ( [Gross Revenue], [Orders] )
+CAC (New Customer)       = DIVIDE ( [Spend], [New Customer Orders] )
+New Customer %           = DIVIDE ( [New Customer Orders], [Orders] )
+RTO Rate                 = DIVIDE ( [RTO Orders], [Orders] )
+COD Share                = DIVIDE ( [COD Orders], [Orders] )
+
+//------------------------- 3. THE HEADLINE METRICS --------------------
+Platform ROAS (Reported) = DIVIDE ( [Gross Revenue], [Spend] )       // what Meta / Google dashboards show
+Net ROAS (True)          = DIVIDE ( [Net Revenue], [Spend] )         // after RTO / returns
+ROAS Leakage %           = 1 - DIVIDE ( [Net ROAS (True)], [Platform ROAS (Reported)] )
+Contribution Efficiency  = DIVIDE ( [Contribution Before Ads], [Spend] )   // 1.0 = break-even
+Break-even ROAS          = DIVIDE ( [Net ROAS (True)], [Contribution Efficiency] )   // net ROAS needed to just cover costs
+ROAS Gap vs Break-even   = [Net ROAS (True)] - [Break-even ROAS]
+
+Campaign Status =
+IF (
+    ISBLANK ( [Spend] ), BLANK (),
+    SWITCH ( TRUE (),
+        [Contribution Efficiency] < 1.0, "Cut",
+        [Contribution Efficiency] < 1.5, "Optimise",
+        "Scale" )
+)
+
+Status Colour =                       // use in Conditional formatting > Format by > Field value
+SWITCH ( [Campaign Status], "Scale", "#2A9D8F", "Optimise", "#F2A93B", "Cut", "#E4572E", "#8D99AE" )
+
+//------------------------- 4. TIME INTELLIGENCE -----------------------
+// Mark dim_date as a Date table first (Table tools > Mark as date table > [date])
+Spend PM                 = CALCULATE ( [Spend], DATEADD ( dim_date[date], -1, MONTH ) )
+Spend MoM %              = DIVIDE ( [Spend] - [Spend PM], [Spend PM] )
+Net ROAS PM              = CALCULATE ( [Net ROAS (True)], DATEADD ( dim_date[date], -1, MONTH ) )
+Net ROAS MoM Change      = [Net ROAS (True)] - [Net ROAS PM]
+Net Revenue FYTD         = TOTALYTD ( [Net Revenue], dim_date[date], "3/31" )     // Indian financial year ends 31 March
+Spend FYTD               = TOTALYTD ( [Spend], dim_date[date], "3/31" )
+Net ROAS 7D Rolling =
+VAR _end = MAX ( dim_date[date] )
+RETURN
+DIVIDE (
+    CALCULATE ( [Net Revenue], DATESBETWEEN ( dim_date[date], _end - 6, _end ) ),
+    CALCULATE ( [Spend],       DATESBETWEEN ( dim_date[date], _end - 6, _end ) )
+)
+
+//------------------------- 5. FESTIVE & CALENDAR ----------------------
+Avg Daily Spend = DIVIDE ( [Spend], DISTINCTCOUNT ( dim_date[date] ) )
+Festive Avg Daily Spend =
+CALCULATE ( [Avg Daily Spend], dim_date[is_festive_period] = TRUE () )
+Non-Festive Avg Daily Spend =
+CALCULATE ( [Avg Daily Spend], dim_date[is_festive_period] = FALSE () )
+Festive Spend Uplift % = DIVIDE ( [Festive Avg Daily Spend], [Non-Festive Avg Daily Spend] ) - 1
+Salary Week CVR = CALCULATE ( [CVR (Click to Order)], dim_date[is_salary_week] = TRUE () )
+Other Weeks CVR = CALCULATE ( [CVR (Click to Order)], dim_date[is_salary_week] = FALSE () )
+
+//------------------------- 6. BUDGET vs ACTUAL ------------------------
+// Relationships: budget_plan[month_start_date] -> dim_date[date] ; budget_plan[platform] -> dim_platform[platform]
+//                dim_campaign[platform] -> dim_platform[platform]
+Planned Spend      = SUM ( budget_plan[planned_spend_inr] )
+Budget Variance    = [Spend] - [Planned Spend]
+Budget Utilisation = DIVIDE ( [Spend], [Planned Spend] )
+
+//------------------------- 7. INDIAN-STYLE DISPLAY (Lakh / Crore) -----
+Spend (Display) =
+VAR v = [Spend]
+RETURN "₹ " &
+    SWITCH ( TRUE (),
+        v >= 10000000, FORMAT ( v / 10000000, "0.00" ) & " Cr",
+        v >= 100000,   FORMAT ( v / 100000,   "0.0"  ) & " L",
+        FORMAT ( v, "#,##0" ) )
+
+Net Revenue (Display) =
+VAR v = [Net Revenue]
+RETURN "₹ " &
+    SWITCH ( TRUE (),
+        v >= 10000000, FORMAT ( v / 10000000, "0.00" ) & " Cr",
+        v >= 100000,   FORMAT ( v / 100000,   "0.0"  ) & " L",
+        FORMAT ( v, "#,##0" ) )
+
+Profit After Ads (Display) =
+VAR v = [Profit After Ads]
+VAR a = ABS ( v )
+RETURN IF ( v < 0, "-₹ ", "₹ " ) &
+    SWITCH ( TRUE (),
+        a >= 10000000, FORMAT ( a / 10000000, "0.00" ) & " Cr",
+        a >= 100000,   FORMAT ( a / 100000,   "0.0"  ) & " L",
+        FORMAT ( a, "#,##0" ) )
+
+//------------------------- 8. WHAT-IF: BUDGET REALLOCATION ------------
+// Create two calculated tables (these are the slicers on the Recommendations page)
+Realloc % Table      = GENERATESERIES ( 0, 0.5, 0.05 )
+Marginal Factor Table = GENERATESERIES ( 0.4, 1, 0.1 )
+
+Realloc % Value      = SELECTEDVALUE ( 'Realloc % Table'[Value], 0.2 )
+Marginal Factor      = SELECTEDVALUE ( 'Marginal Factor Table'[Value], 0.7 )
+
+Spend - Cut Campaigns =
+SUMX ( VALUES ( dim_campaign[campaign_name] ), IF ( [Campaign Status] = "Cut", [Spend], 0 ) )
+Contribution - Cut Campaigns =
+SUMX ( VALUES ( dim_campaign[campaign_name] ), IF ( [Campaign Status] = "Cut", [Contribution Before Ads], 0 ) )
+Spend - Scale Campaigns =
+SUMX ( VALUES ( dim_campaign[campaign_name] ), IF ( [Campaign Status] = "Scale", [Spend], 0 ) )
+Contribution - Scale Campaigns =
+SUMX ( VALUES ( dim_campaign[campaign_name] ), IF ( [Campaign Status] = "Scale", [Contribution Before Ads], 0 ) )
+
+Rupees Reallocated = [Spend - Cut Campaigns] * [Realloc % Value]
+
+Estimated Profit Gain =
+VAR moved    = [Rupees Reallocated]
+VAR cutEff   = DIVIDE ( [Contribution - Cut Campaigns],   [Spend - Cut Campaigns] )
+VAR scaleEff = DIVIDE ( [Contribution - Scale Campaigns], [Spend - Scale Campaigns] )
+RETURN moved * ( scaleEff * [Marginal Factor] - cutEff )
+
+Simulated Profit After Ads = [Profit After Ads] + [Estimated Profit Gain]
+Profit Uplift % = DIVIDE ( [Estimated Profit Gain], [Profit After Ads] )
+
+//------------------------- 9. DYNAMIC TITLES / INSIGHT TEXT -----------
+Headline Insight =
+"Reported ROAS is " & FORMAT ( [Platform ROAS (Reported)], "0.00" ) & "x, but after RTO it is " &
+FORMAT ( [Net ROAS (True)], "0.00" ) & "x. " &
+FORMAT ( DIVIDE ( [Spend - Cut Campaigns], [Spend] ), "0%" ) & " of spend sits in campaigns that lose money."

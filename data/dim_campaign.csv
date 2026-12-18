@@ -1,0 +1,28 @@
+campaign_id,campaign_name,platform,channel_group,campaign_type,objective,funnel_stage,product_category,start_date,end_date,status
+GA-001,Brand Search - Core,Google Ads,Search,Search,Conversion,Bottom,Skincare,2025-04-01,2026-03-31,Active
+GA-002,Brand Search - Haircare,Google Ads,Search,Search,Conversion,Bottom,Haircare,2025-04-01,2026-03-31,Active
+GA-003,Generic Search - Vitamin C Serum,Google Ads,Search,Search,Conversion,Mid,Skincare,2025-04-01,2026-03-31,Active
+GA-004,Generic Search - Hair Fall Oil,Google Ads,Search,Search,Conversion,Mid,Haircare,2025-04-01,2026-03-31,Active
+GA-005,PMax - Skincare Shopping Feed,Google Ads,Shopping / PMax,Performance Max,Conversion,Mid,Skincare,2025-04-01,2026-03-31,Active
+GA-006,PMax - All Products Broad,Google Ads,Shopping / PMax,Performance Max,Conversion,Mid,Wellness,2025-04-01,2026-03-31,Active
+GA-007,YouTube - Awareness Shorts,Google Ads,Video,YouTube,Awareness,Top,Skincare,2025-04-01,2026-03-31,Active
+GA-008,Demand Gen - Ayurveda Stories,Google Ads,Video,Demand Gen,Consideration,Top,Ayurveda,2025-05-15,2026-03-31,Active
+MT-001,Prospecting - Reels (Skincare),Meta Ads,Social - Prospecting,Reels Video,Conversion,Top,Skincare,2025-04-01,2026-03-31,Active
+MT-002,Prospecting - Carousel (Haircare),Meta Ads,Social - Prospecting,Carousel,Conversion,Top,Haircare,2025-04-01,2026-03-31,Active
+MT-003,Lookalike 1% - Wellness,Meta Ads,Social - Prospecting,Lookalike,Conversion,Top,Wellness,2025-04-01,2026-03-31,Active
+MT-004,Retargeting - Cart Abandoners,Meta Ads,Social - Retargeting,Dynamic Retargeting,Conversion,Bottom,Skincare,2025-04-01,2026-03-31,Active
+MT-005,Retargeting - Video Viewers 50%,Meta Ads,Social - Retargeting,Video Retargeting,Conversion,Bottom,Haircare,2025-04-01,2026-03-31,Active
+MT-006,Advantage+ Shopping - Ayurveda,Meta Ads,Social - Prospecting,Advantage+,Conversion,Mid,Ayurveda,2025-04-01,2026-03-31,Active
+MT-007,Quiz Funnel - WhatsApp Leads,Meta Ads,Social - Prospecting,Lead Gen,Lead Gen,Mid,Skincare,2025-06-15,2025-12-15,Paused
+MT-008,Tier-2 Hindi Creatives - Wellness,Meta Ads,Social - Prospecting,Regional Video,Conversion,Top,Wellness,2025-07-01,2026-03-31,Active
+AZ-001,Sponsored Products - Auto,Amazon Ads,Marketplace,Sponsored Products,Conversion,Bottom,Skincare,2025-04-01,2026-03-31,Active
+AZ-002,Sponsored Products - Exact (Haircare),Amazon Ads,Marketplace,Sponsored Products,Conversion,Bottom,Haircare,2025-04-01,2026-03-31,Active
+AZ-003,Sponsored Brands - Video (Wellness),Amazon Ads,Marketplace,Sponsored Brands,Consideration,Mid,Wellness,2025-06-01,2026-03-31,Active
+AZ-004,Sponsored Display - Retargeting,Amazon Ads,Marketplace,Sponsored Display,Conversion,Bottom,Ayurveda,2025-04-01,2026-03-31,Active
+FK-001,Flipkart PLA - Skincare,Flipkart Ads,Marketplace,Product Listing Ads,Conversion,Bottom,Skincare,2025-04-01,2026-03-31,Active
+FK-002,Flipkart PLA - Haircare,Flipkart Ads,Marketplace,Product Listing Ads,Conversion,Bottom,Haircare,2025-04-01,2026-03-31,Active
+IN-001,Micro-Influencers - Instagram,Influencer,Influencer,Micro Influencer,Consideration,Mid,Skincare,2025-04-01,2026-03-31,Active
+IN-002,Macro-Influencer - YouTube Reviews,Influencer,Influencer,Macro Influencer,Awareness,Top,Wellness,2025-04-01,2026-03-31,Active
+IN-003,Regional Creators - Tamil & Telugu,Influencer,Influencer,Regional Creators,Consideration,Mid,Haircare,2025-08-01,2026-03-31,Active
+AF-001,Cashback & Coupon Affiliates,Affiliate,Affiliate,CPA Affiliate,Conversion,Bottom,Skincare,2025-04-01,2026-03-31,Active
+AF-002,Content & Review Site Affiliates,Affiliate,Affiliate,CPA Affiliate,Conversion,Mid,Wellness,2025-05-01,2026-03-31,Active

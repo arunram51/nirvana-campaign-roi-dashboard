@@ -1,0 +1,11 @@
+city,state,region,city_tier
+Mumbai,Maharashtra,West,Metro
+Delhi NCR,Delhi,North,Metro
+Bengaluru,Karnataka,South,Metro
+Hyderabad,Telangana,South,Metro
+Chennai,Tamil Nadu,South,Metro
+Pune,Maharashtra,West,Tier-1
+Kolkata,West Bengal,East,Metro
+Ahmedabad,Gujarat,West,Tier-1
+Jaipur,Rajasthan,North,Tier-2
+Lucknow,Uttar Pradesh,North,Tier-2
